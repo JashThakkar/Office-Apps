@@ -1,0 +1,31 @@
+import { launch, ok, eq, done, out, saveTo } from './util.mjs'
+import { execFileSync } from 'child_process'; import fs from 'fs'
+const { a, p, errs, quit } = await launch('sheet')
+const make = await p.evaluate(async () => {
+  const { wb, writeXlsx, putInput } = __t, s = wb.sheet
+  wb.edit('t', () => {
+    [['Region', 'Date', 'Units', 'Price', 'Total', 'Pick'], ['East', '1/5/2026', '10', '$4.50', '=C2*D2', 'Yes'], ['West', '1/9/2026', '7', '$5.25', '=C3*D3', 'No'], ['East', '2/3/2026', '12', '$4.75', '=C4*D4', 'Yes'], ["O'Neil & <Co>", '2/20/2026', '3', '$9.00', '=C5*D5', 'No'], ['Sum', '', '=SUM(C2:C5)', '', '=SUM(E2:E5)', '']].forEach((r, i) => r.forEach((v, j) => putInput(s, i, j, v)))
+    putInput(s, 8, 0, '=XLOOKUP("West",A2:A5,C2:C5)'); putInput(s, 9, 0, '=UNIQUE(F2:F5)'); putInput(s, 13, 0, '=FILTER(A2:C5,C2:C5>8)'); putInput(s, 8, 2, '=TEXTJOIN("-",TRUE,A2:A4)'); putInput(s, 9, 2, '=IFERROR(1/0,"none")'); putInput(s, 10, 2, '=1/0'); putInput(s, 11, 2, "'0123")
+    for (let c = 0; c < 6; c++) wb.setStyle(s, 0, c, { b: true, fill: '#147a4c', color: '#ffffff', al: 'center', bb: { s: 'medium', c: '#000000' } })
+    wb.setStyle(s, 20, 1, { wrap: true, va: 'top', link: 'https://example.com', u: true, color: '#1a5fd0' }); wb.set(s, 20, 1, { v: 'a link', s: wb.style(s, 20, 1) }); putInput(s, 17, 4, 'merged')
+    const R = (r1, c1, r2, c2) => ({ r1, c1, r2, c2 })
+    wb.prop(s, 'merges', [R(17, 4, 18, 6)]); wb.prop(s, 'freeze', { r: 1, c: 1 }); wb.prop(s, 'colW', { 0: 120, 3: 90 }); wb.prop(s, 'hideC', { 9: 1 }); wb.prop(s, 'notes', { '1,0': 'check this' }); wb.prop(s, 'color', '#e2571e')
+    wb.prop(s, 'filter', { range: R(0, 0, 4, 5), cols: { 5: { show: ['Yes'] } } }); wb.prop(s, 'filtR', { 2: 1, 4: 1 })
+    const st = { fill: '#cdebd0', color: '#12591f' }, z = [R(1, 2, 4, 2)]
+    wb.prop(s, 'cf', [{ type: 'cell', op: 'greaterThan', a: '8' }, { type: 'cell', op: 'between', a: '1', b: '=C3' }, { type: 'dup' }, { type: 'top', op: 'top', n: 2 }, { type: 'avg', op: 'above' }, { type: 'formula', a: '=$C2>5' }, { type: 'text', op: 'contains', a: 'a"b' }, { type: 'blank', op: '' }, { type: 'scale', colors: ['#f8b4ab', '#fdeab1', '#9bd3a4'] }, { type: 'bar', color: '#5b9bd5' }].map((x, i) => ({ id: 'c' + i, ranges: z, style: st, ...x })))
+    wb.prop(s, 'dv', [{ id: 'd1', ranges: [R(1, 5, 4, 5)], type: 'list', a: 'Yes,No', op: 'between', b: '', msg: 'Yes or No' }, { id: 'd2', ranges: [R(1, 2, 4, 2)], type: 'whole', op: 'between', a: '1', b: '100', msg: '' }, { id: 'd3', ranges: [R(1, 1, 4, 1)], type: 'date', op: 'greaterThan', a: '1/1/2020', b: '' }])
+    const cv = document.createElement('canvas'); cv.width = cv.height = 20; cv.getContext('2d').fillRect(0, 0, 20, 20)
+    wb.prop(s, 'charts', ['column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter'].map((t, i) => ({ id: 'k' + i, type: t, sheet: s.id, range: R(0, t === 'scatter' ? 2 : 0, 4, t === 'scatter' ? 3 : 2), x: 20 + (i % 2) * 420, y: 500 + (i >> 1) * 260, w: 400, h: 240, title: t + ' & co', legend: true, xTitle: 'x', yTitle: 'y', labels: true, header: true })).concat([{ id: 'im', type: 'image', src: cv.toDataURL(), x: 700, y: 60, w: 60, h: 60 }]))
+  })
+  __t.grid.select({ r1: 1, c1: 2, r2: 4, c2: 3 }); __t.run('names'); return 1
+}); await p.keyboard.press('Escape')
+const sk = o => Array.isArray(o) ? o.map(sk) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sk(o[k])])) : o
+const dump = async () => sk(await p.evaluate(() => { const s = __t.wb.sheets[0]; const V = (r, c) => { const v = __t.wb.val(s, r, c); return v?.err || v }; return { cells: [V(1, 1), V(5, 4), V(8, 0), V(9, 0), V(10, 0), V(13, 0), V(14, 2), V(8, 2), V(9, 2), V(10, 2), V(11, 2)], f: [[1, 4], [8, 0], [9, 0], [13, 0]].map(([r, c]) => __t.wb.cell(s, r, c)?.f), st: __t.wb.style(s, 0, 0), nf: [__t.wb.nf(s, 1, 1), __t.wb.nf(s, 1, 3)], link: __t.wb.style(s, 20, 1)?.link.replace(/\/$/, ''), merges: s.merges, fr: s.freeze, w: [s.colW[0], s.colW[3]], hid: s.hideC[9], notes: s.notes, filt: s.filter?.cols, fr2: Object.keys(s.filtR), cf: s.cf.map(x => x.type), dv: s.dv.map(x => [x.type, x.a]).sort(), ch: s.charts.map(c => [c.type, ...[c.x, c.y, c.w, c.h].map(v => Math.round(v / 10)), c.title, c.range && Object.keys(c.range).sort().map(k => c.range[k]).join()]) } }))
+const before = await dump(); console.log(JSON.stringify(before))
+const save = async f => fs.writeFileSync(f, Buffer.from(await p.evaluate(async () => Array.from(await __t.writeXlsx(__t.wb))))), load = f => p.evaluate(async b => { const r = await __t.readXlsx(new Uint8Array(b)); __t.wb.load(r.sheets, r.names, r.active); __t.grid.showSheet(); __t.floats.sync() }, [...fs.readFileSync(f)])
+await save(out + '/full.xlsx'); await load(out + '/full.xlsx'); const again = await dump(); for (const k in before) eq('own round trip ' + k, again[k], before[k])
+const ps = `$ErrorActionPreference='Stop';$x=New-Object -ComObject Excel.Application;$x.Visible=$false;$x.DisplayAlerts=$false;try{$w=$x.Workbooks.Open('${(out + '/full.xlsx').replaceAll('/', '\\')}',0,$true);$s=$w.Sheets.Item(1);$x.CalculateFull();'V|'+(($s.Range('E6').Value2,$s.Range('A9').Value2,$s.Range('A10').Value2,$s.Range('A11').Value2,$s.Range('A14').Value2,$s.Range('C15').Value2,$s.Range('C9').Value2,$s.Range('C11').Text) -join '|');'O|'+$s.ChartObjects().Count+'|'+$s.Shapes.Count+'|'+$s.Range('C2:C5').FormatConditions.Count+'|'+$s.Range('F2').Validation.Formula1+'|'+$s.AutoFilterMode+'|'+$s.Range('A2').Comment.Text();'F|'+$s.Range('A9').Formula2+'|'+$s.Range('A14').Formula2;$w.SaveAs('${(out + '/byexcel.xlsx').replaceAll('/', '\\')}',51);$s.ExportAsFixedFormat(0,'${(out + '/byexcel.pdf').replaceAll('/', '\\')}');$w.Close($false)}finally{$x.Quit()}`
+for (const f of ['byexcel.xlsx', 'byexcel.pdf']) fs.rmSync(out + '/' + f, { force: true })
+try { console.log(execFileSync('powershell', ['-NoProfile', '-Command', ps], { timeout: 35000 }).toString()) } catch (e) { ok('Excel opens it', false, String(e.stderr || e.message).slice(0, 600)) }
+if (fs.existsSync(out + '/byexcel.xlsx')) { await load(out + '/byexcel.xlsx'); const e = await dump(); for (const k in before) eq('after Excel re-saved it: ' + k, e[k], before[k]) }
+await p.waitForTimeout(300); await p.screenshot({ path: out + '/s-reload.png' }); eq('no console errors', errs, []); done(); await quit()

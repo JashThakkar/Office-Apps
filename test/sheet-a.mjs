@@ -1,0 +1,27 @@
+import { launch, ok, eq, done, out, saveTo } from './util.mjs'
+const { a, p, errs, quit } = await launch('sheet')
+const V = x => p.evaluate(x => { const { wb } = __t, m = /([A-Z]+)(\d+)/.exec(x); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; const v = wb.val(wb.sheet, m[2] - 1, c - 1); return v?.err || v }, x)
+const F = (r, c) => p.evaluate(([r, c]) => __t.wb.cell(__t.wb.sheet, r, c)?.f, [r, c]), key = k => p.keyboard.press(k), type = async s => { await p.keyboard.type(s) }, go = (r, c) => p.evaluate(([r, c]) => { __t.go(r, c); __t.ed.focusGrid() }, [r, c]), sel = () => p.evaluate(() => __t.grid.range), select = a => p.evaluate(a => __t.grid.select(a), a)
+const rows = [['Region', 'Month', 'Units', 'Price'], ['East', '1/5/2026', '10', '$4.50'], ['West', '1/9/2026', '7', '$5.25'], ['East', '2/3/2026', '12', '$4.75'], ['North', '2/20/2026', '3', '$9.00'], ['West', '3/1/2026', '20', '$5.00']]
+for (const r of rows) { for (const v of r) { await type(v); await key('Tab') } await key('Enter') }
+eq('Tab then Enter returns to first column', await sel(), { r1: 6, c1: 0, r2: 6, c2: 0 }); eq('date typed', await V('B2'), 46027); eq('money typed', await V('D2'), 4.5)
+await go(0, 4); await type('Total'); await key('Enter'); await type('='); await key('ArrowLeft'); await key('ArrowLeft'); await type('*'); await key('ArrowLeft'); await key('Enter'); eq('pointing with arrows', await F(1, 4), 'C2*D2'); eq('calc', await V('E2'), 45)
+await go(1, 4); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Control+d'); eq('Ctrl+D', await F(5, 4), 'C6*D6')
+await go(6, 4); await key('Alt+='); await key('Enter'); eq('Alt+= sum', await F(6, 4), 'SUM(E2:E6)'); eq('sum', await V('E7'), 265.75)
+await go(6, 2); await type('=sum(c2:c6'); await key('Enter'); eq('auto close + caps', await F(6, 2), 'SUM(C2:C6)'); eq('sum2', await V('C7'), 52)
+await go(7, 2); await type('=su'); await key('Tab'); eq('autocomplete', await p.evaluate(() => __t.ed.text), '=SUM('); await key('Escape'); eq('escape cancels', await V('C8'), null)
+await go(8, 0); await type('=C2'); await key('F4'); eq('F4', await p.evaluate(() => __t.ed.text), '=$C$2'); await key('Escape')
+await select({ r1: 0, c1: 0, r2: 0, c2: 4 }); await key('Control+b'); ok('bold', await p.evaluate(() => __t.wb.style(__t.wb.sheet, 0, 3)?.b)); await key('Control+z'); ok('undo bold', !(await p.evaluate(() => __t.wb.style(__t.wb.sheet, 0, 3)?.b))); await key('Control+y'); ok('redo bold', await p.evaluate(() => __t.wb.style(__t.wb.sheet, 0, 3)?.b))
+await go(2, 0); await key('Alt+h'); await type('ir'); eq('Alt H I R inserts row, refs follow', await F(7, 4), 'SUM(E2:E7)'); eq('row formulas follow', await F(3, 4), 'C4*D4'); await key('Control+z'); eq('undo insert', await F(6, 4), 'SUM(E2:E6)')
+await go(0, 0); await key('Control+ArrowDown'); eq('ctrl+down', await sel(), { r1: 5, c1: 0, r2: 5, c2: 0 }); await key('Control+Shift+ArrowUp'); eq('ctrl+shift+up', await sel(), { r1: 0, c1: 0, r2: 5, c2: 0 }); await key('Control+Home')
+await select({ r1: 1, c1: 4, r2: 5, c2: 4 }); await key('Control+c'); await go(1, 6); await key('Control+Shift+v'); await p.waitForTimeout(300); eq('paste values', [await F(1, 6), await V('G2')], [null, 45]); await key('Control+z')
+await go(1, 4); await key('Control+c'); await go(1, 5); await key('Control+v'); await p.waitForTimeout(200); eq('paste shifts refs', await F(1, 5), 'D2*E2'); await key('Control+z')
+await select({ r1: 0, c1: 0, r2: 5, c2: 4 }); await key('Control+Shift+l'); ok('filter on', await p.evaluate(() => !!__t.wb.sheet.filter))
+await go(0, 0); await key('Alt+ArrowDown'); await p.waitForTimeout(150); await p.keyboard.type('west'); await p.keyboard.press('Enter'); eq('filter hides rows', await p.evaluate(() => Object.keys(__t.wb.sheet.filtR)), ['1', '3', '4']); await p.evaluate(() => __t.run('clearFilter')); await p.waitForTimeout(100)
+await go(1, 2); await key('Alt+a'); await type('sd'); eq('sort desc', [await V('C2'), await V('A2'), await F(1, 4)], [20, 'West', 'C2*D2'])
+await go(10, 0); await type('Jan'); await key('Enter'); await p.evaluate(() => { const g = __t.grid; g.hooks.fill({ r1: 10, r2: 10, c1: 0, c2: 0 }, { r1: 10, r2: 12, c1: 0, c2: 0 }) }); eq('month fill', await V('A13'), 'Mar')
+const fx = [['=XLOOKUP("North",A2:A6,C2:C6)', 3], ['=SUMIFS(C2:C6,A2:A6,"East")', 22], ['=AVERAGEIFS(C2:C6,A2:A6,"W*")', 13.5], ['=TEXT(1234.5,"$#,##0.00")', '$1,234.50'], ['=IF(TRUE,"y","n")', 'y'], ['=VLOOKUP("East",A2:C6,3,FALSE)', 12], ['=RANK(20,C2:C6)', 1], ['=TEXT(B2,"mmm yyyy")', 'Mar 2026'], ['=1/0', '#DIV/0!'], ['=COUNTIF(C2:C6,">=10")', 3], ['=TEXTBEFORE("a-b","-")', 'a'], ['=PMT(0.05/12,60,-10000)', 188.712336], ['="a"&1+1', 'a2'], ['=SUM(UNIQUE(C2:C6))', 52], ['=-2^2', 4], ['=ROUND(2.675,2)', 2.68], ['=LOOKUP(8,{1,5,9},{"a","b","c"})', 'b'], ['=DATE(2026,1,31)+1', 46054], ['=50%*10', 5], ['=IFERROR(1/0,"x")', 'x']]
+for (let i = 0; i < fx.length; i++) { await p.evaluate(([i, f]) => __t.commitCell(__t.wb.sheet, 20 + i, 8, f), [i, fx[i][0]]); let v = await V('I' + (21 + i)); if (typeof v === 'number') v = +v.toFixed(6); eq(fx[i][0], v, fx[i][1]) }
+await p.evaluate(() => __t.commitCell(__t.wb.sheet, 20, 10, '=SORTBY(A2:A6,C2:C6)')); eq('spill', await V('K25'), 'West')
+await p.evaluate(() => __t.commitCell(__t.wb.sheet, 0, 12, 'cr\nlf')); 
+eq('no console errors', errs, []); done(); await quit()

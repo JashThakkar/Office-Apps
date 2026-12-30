@@ -1,0 +1,3 @@
+import { spawn } from 'child_process'; import fs from 'fs'; import os from 'os'; import path from 'path'
+const d = fs.mkdtempSync(path.join(os.tmpdir(), 'okill-')), go = () => { const c = spawn('node_modules/electron/dist/electron.exe', ['.', '--kind=doc', '--data=' + d], { stdio: ['ignore', 'pipe', 'pipe'] }); c.stderr.on('data', b => console.log(String(b).slice(0, 200))); c.on('exit', (...x) => console.log('exit', c.pid, x)); return c }, w = ms => new Promise(r => setTimeout(r, ms))
+const a = go(); await w(3000); a.kill(); await w(700); console.log('second'); const b = go(); await w(3000); console.log('alive', b.exitCode === null); b.kill(); await w(300); process.exit()

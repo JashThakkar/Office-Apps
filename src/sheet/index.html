@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ledger</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' blob: data:">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="sheet.css"></head>
+<body><header class="titlebar" id="title"></header><div class="toolbar" id="tools" role="toolbar" aria-label="Formatting"></div>
+<div class="fbar"><input id="namebox" aria-label="Cell address or name" spellcheck="false"><span class="fx" title="Insert function">fx</span><textarea id="formula" rows="1" aria-label="Formula bar" spellcheck="false"></textarea></div>
+<div id="hint"></div>
+<main><div id="grid"></div><aside id="side" hidden></aside></main>
+<div class="tabs"><button class="tb" id="addtab" title="New sheet (Shift+F11)" aria-label="New sheet"></button><button class="tb" id="alltabs" title="All sheets" aria-label="All sheets"></button><div id="tabs" role="tablist"></div><div class="stat" id="stat"></div><div class="zoom" id="zoom"></div></div>
+<script type="module" src="main.js"></script></body></html>
