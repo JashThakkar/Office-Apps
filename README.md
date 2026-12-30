@@ -20,4 +20,6 @@ Macros, tracked changes and comments (text is kept, markup is not), text boxes a
 - Run: `npx vite build`, then `npx electron . --kind=sheet` (or `doc`).
 - Tests: `bash test/run.sh sheet-a sheet-b doc-a doc-b doc-d life:sheet life:doc`
 - Installers: `APP=sheet npx electron-builder --config build/builder.cjs --win` (or `APP=doc`). They land in `release/`, which isn't in the repo; upload them to a new release as `Ledger-Setup.exe` and `Draft-Setup.exe`.
-- Ledger uses HyperFormula under GPL v3: fine for your own use, but sharing the app means offering its source too.
+
+## License
+GPL v3, see [LICENSE](LICENSE). Ledger uses HyperFormula under the same license. Other open-source parts are listed in `build/LICENSES.txt`.
